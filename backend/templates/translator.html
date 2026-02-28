@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Translator | IVF Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-pink-50 to-purple-100 min-h-screen font-sans">
+    <div class="max-w-4xl mx-auto p-6">
+        <div class="bg-white rounded-2xl shadow-md p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-2xl font-bold text-purple-700">Language Translator</h1>
+                <a href="/dashboard" class="text-purple-600 hover:text-purple-800">← Back to Dashboard</a>
+            </div>
+            
+            <p class="mb-6 text-gray-600">
+                Translate medical terms or communicate with international clinics. 
+                Supports 100+ languages.
+            </p>
+            
+            <textarea id="text" placeholder="Enter text to translate" class="w-full p-3 border rounded-lg mb-3"></textarea>
+            
+            <div class="flex flex-wrap gap-4 mb-4">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">From:</label>
+                    <select id="src_lang" class="w-full p-2 border rounded">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                    </select>
+                </div>
+                
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">To:</label>
+                    <select id="dest_lang" class="w-full p-2 border rounded">
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button onclick="translate()" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded shadow w-full">
+                Translate
+            </button>
+            
+            <div id="result" class="mt-4 p-4 border rounded hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        async function translate() {
+            const text = document.getElementById("text").value;
+            const src_lang = document.getElementById("src_lang").value;
+            const dest_lang = document.getElementById("dest_lang").value;
+            
+            if (!text) {
+                alert("Please enter text to translate");
+                return;
+            }
+            
+            try {
+                const response = await fetch("/translate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text, src_lang, dest_lang })
+                });
+                
+                if (!response.ok) throw new Error("Translation failed");
+                
+                const data = await response.json();
+                const resultDiv = document.getElementById("result");
+                
+                resultDiv.innerHTML = `
+                    <p class="font-semibold">Original (${src_lang}):</p>
+                    <p class="mb-3">${data.original}</p>
+                    <p class="font-semibold">Translated (${dest_lang}):</p>
+                    <p class="mb-3">${data.translated}</p>
+                    ${data.pronunciation ? `<p class="font-semibold">Pronunciation:</p><p>${data.pronunciation}</p>` : ''}
+                `;
+                
+                resultDiv.classList.remove("hidden");
+            } catch (error) {
+                document.getElementById("result").innerHTML = `
+                    <p class="text-red-500">Error: ${error.message}</p>
+                `;
+                document.getElementById("result").classList.remove("hidden");
+            }
+        }
+    </script>
+</body>
+</html>
